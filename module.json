@@ -1,0 +1,40 @@
+{
+  "id": "wh-roll-statistics",
+  "title": "Warhammer Roll Statistics",
+  "description": "Tracks tests rolled by each player (recent window and all time), average d100 results over the last 24 hours and all time, and opposed-test wins. For WFRP 4e and Imperium Maledictum.",
+  "version": "0.2.5",
+  "compatibility": {
+    "minimum": "13",
+    "verified": "14"
+  },
+  "authors": [
+    {
+      "name": "Warhammer Roll Statistics"
+    }
+  ],
+  "esmodules": [
+    "scripts/main.mjs"
+  ],
+  "styles": [
+    "styles/stats.css"
+  ],
+  "languages": [
+    {
+      "lang": "en",
+      "name": "English",
+      "path": "lang/en.json"
+    }
+  ],
+  "relationships": {
+    "systems": [
+      {
+        "id": "wfrp4e",
+        "type": "system"
+      },
+      {
+        "id": "impmal",
+        "type": "system"
+      }
+    ]
+  }
+}
