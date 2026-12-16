@@ -1,0 +1,62 @@
+{
+  "WHRS": {
+    "Title": "Roll Statistics",
+    "Hint": "Counts tests rolled by each player, their average d100 result, and how often they won opposed tests (as attacker or defender).",
+    "Empty": "No players to show yet.",
+    "UnsupportedSystem": "Warhammer Roll Statistics supports WFRP 4e and Imperium Maledictum only and does nothing in this world.",
+    "Col": {
+      "Player": "Player",
+      "Window": "Last {hours} h",
+      "WindowHint": "Tests rolled during the configured recent window (the current session).",
+      "Total": "All time",
+      "TotalHint": "Tests rolled since statistics started (or since the last rebuild from chat).",
+      "Opposed": "Opposed won",
+      "OpposedHint": "Opposed tests won / opposed tests taken part in, with the percentage. Ties and unopposed tests are not counted.",
+      "OpposedWindow": "last {hours} h: {won}/{total} · {pct}%",
+      "Party": "Everyone",
+      "Average24h": "Avg 24 h",
+      "Average24hHint": "Average d100 result of tests rolled during the last 24 hours. Lower is better; plain chat rolls are not included.",
+      "AverageTotal": "Avg all time",
+      "AverageTotalHint": "Average d100 result of all recorded tests since statistics started (or since the last rebuild from chat). Lower is better; plain chat rolls are not included.",
+      "OpposedAverage": "Average opposed d100 roll: {avg} (lower is better)",
+      "OpposedAverageNone": "No opposed d100 rolls recorded"
+    },
+    "Rebuild": {
+      "Button": "Rebuild from chat",
+      "Hint": "Recounts everything from the chat log. Use once after installing the module.",
+      "Title": "Rebuild statistics",
+      "Content": "This replaces all recorded statistics with a recount of the chat log. Rolls that were deleted from chat are lost. Continue?",
+      "Done": "Statistics rebuilt from {count} chat messages."
+    },
+    "Reset": {
+      "Button": "Reset all",
+      "Hint": "Deletes the statistics of every player.",
+      "Title": "Reset statistics",
+      "Content": "Delete the statistics of every player? This cannot be undone.",
+      "Done": "Statistics reset."
+    },
+    "Keybinding": {
+      "Name": "Toggle roll statistics",
+      "Hint": "Opens or closes the roll statistics window. Change the key here or under Configure Controls."
+    },
+    "Settings": {
+      "WindowHours": {
+        "Name": "Recent window (hours)",
+        "Hint": "What counts as the current session: tests rolled during this many hours (1 to 168)."
+      },
+      "IncludeGM": {
+        "Name": "Show the GM in the table",
+        "Hint": "GM rolls are always recorded; this only controls whether they are shown."
+      },
+      "CountPlain": {
+        "Name": "Count plain chat rolls",
+        "Hint": "Also count ordinary dice rolls from the chat (/roll), not only system tests. They never count as opposed tests."
+      },
+      "Open": {
+        "Name": "Roll statistics",
+        "Label": "Open",
+        "Hint": "Opens the statistics window. It is also in the Token tools on the left."
+      }
+    }
+  }
+}
