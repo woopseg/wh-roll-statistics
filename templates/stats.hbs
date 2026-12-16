@@ -1,0 +1,60 @@
+<section class="whs-root">
+  <p class="whs-hint">{{localize "WHRS.Hint"}}</p>
+
+  {{#if hasRows}}
+  <table class="whs-table">
+    <thead>
+      <tr>
+        <th class="whs-player">{{localize "WHRS.Col.Player"}}</th>
+        <th class="whs-num" data-tooltip="WHRS.Col.WindowHint">{{localize "WHRS.Col.Window" hours=windowHours}}</th>
+        <th class="whs-num" data-tooltip="WHRS.Col.TotalHint">{{localize "WHRS.Col.Total"}}</th>
+        <th class="whs-avg" data-tooltip="WHRS.Col.Average24hHint">{{localize "WHRS.Col.Average24h"}}</th>
+        <th class="whs-avg" data-tooltip="WHRS.Col.AverageTotalHint">{{localize "WHRS.Col.AverageTotal"}}</th>
+        <th class="whs-opp" data-tooltip="WHRS.Col.OpposedHint">{{localize "WHRS.Col.Opposed"}}</th>
+      </tr>
+    </thead>
+    <tbody>
+      {{#each rows}}
+      <tr>
+        <td class="whs-player">
+          <span class="whs-name" style="color: {{color}}">{{name}}</span>
+          {{#if character}}<span class="whs-char">{{character}}</span>{{/if}}
+        </td>
+        <td class="whs-num">{{rollsWindow}}</td>
+        <td class="whs-num">{{rollsTotal}}</td>
+        <td class="whs-avg">{{#if count24h}}{{avg24h}}{{else}}<span class="whs-none">&mdash;</span>{{/if}}</td>
+        <td class="whs-avg">{{#if countTotal}}{{avgTotal}}{{else}}<span class="whs-none">&mdash;</span>{{/if}}</td>
+        <td class="whs-opp">
+          {{#if oppTotal}}
+          <span class="whs-bar" style="--pct: {{oppPct}}%"></span>
+          <span class="whs-opp-main" data-tooltip="{{#if avgOpposed}}{{localize 'WHRS.Col.OpposedAverage' avg=avgOpposed}}{{else}}{{localize 'WHRS.Col.OpposedAverageNone'}}{{/if}}">{{oppWon}}/{{oppTotal}} &middot; {{oppPct}}%</span>
+          {{#if oppWindowTotal}}<span class="whs-opp-window">{{localize "WHRS.Col.OpposedWindow" hours=../windowHours won=oppWindowWon total=oppWindowTotal pct=oppWindowPct}}</span>{{/if}}
+          {{else}}
+          <span class="whs-none">&mdash;</span>
+          {{/if}}
+        </td>
+      </tr>
+      {{/each}}
+    </tbody>
+    <tfoot>
+      <tr>
+        <td class="whs-player">{{localize "WHRS.Col.Party"}}</td>
+        <td class="whs-num">{{totals.rollsWindow}}</td>
+        <td class="whs-num">{{totals.rollsTotal}}</td>
+        <td class="whs-avg">{{#if totals.count24h}}{{totals.avg24h}}{{else}}&mdash;{{/if}}</td>
+        <td class="whs-avg">{{#if totals.countTotal}}{{totals.avgTotal}}{{else}}&mdash;{{/if}}</td>
+        <td class="whs-opp">{{#if totals.oppTotal}}<span class="whs-opp-main" data-tooltip="{{#if totals.avgOpposed}}{{localize 'WHRS.Col.OpposedAverage' avg=totals.avgOpposed}}{{else}}{{localize 'WHRS.Col.OpposedAverageNone'}}{{/if}}">{{totals.oppWon}}/{{totals.oppTotal}} &middot; {{totals.oppPct}}%</span>{{else}}&mdash;{{/if}}</td>
+      </tr>
+    </tfoot>
+  </table>
+  {{else}}
+  <p class="whs-empty">{{localize "WHRS.Empty"}}</p>
+  {{/if}}
+
+  {{#if isGM}}
+  <div class="whs-actions">
+    <button type="button" data-action="rebuild" data-tooltip="WHRS.Rebuild.Hint"><i class="fa-solid fa-clock-rotate-left"></i> {{localize "WHRS.Rebuild.Button"}}</button>
+    <button type="button" data-action="reset" data-tooltip="WHRS.Reset.Hint"><i class="fa-solid fa-trash"></i> {{localize "WHRS.Reset.Button"}}</button>
+  </div>
+  {{/if}}
+</section>
