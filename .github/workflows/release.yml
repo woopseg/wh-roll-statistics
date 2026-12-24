@@ -1,0 +1,97 @@
+name: Build and Release Foundry Module
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: foundry-module-release
+  cancel-in-progress: false
+
+jobs:
+  build-and-release:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Prepare and validate module
+        shell: bash
+        run: |
+          set -euo pipefail
+          node <<'NODE'
+          const fs = require('node:fs');
+          const repo = process.env.GITHUB_REPOSITORY;
+          const manifest = JSON.parse(fs.readFileSync('module.json', 'utf8'));
+          const expectedId = repo.split('/')[1];
+          if (manifest.id !== expectedId) throw new Error('Module ID does not match repository');
+          if (!manifest.version) throw new Error('module.json has no version');
+          manifest.url = 'https://github.com/' + repo;
+          manifest.manifest = 'https://github.com/' + repo + '/releases/latest/download/module.json';
+          manifest.download = 'https://github.com/' + repo + '/releases/download/v' + manifest.version + '/module.zip';
+          manifest.bugs = 'https://github.com/' + repo + '/issues';
+          fs.writeFileSync('module.json', JSON.stringify(manifest, null, 2) + '\n');
+
+          const heading = '## Foundry installation';
+          const block = heading + '\n\nInstall through Foundry using this Manifest URL:\n\nhttps://github.com/' + repo + '/releases/download/v' + manifest.version + '/module.json\n';
+          let readme = fs.existsSync('README.md') ? fs.readFileSync('README.md', 'utf8') : '# ' + (manifest.title || manifest.id) + '\n';
+          const index = readme.indexOf(heading);
+          readme = (index >= 0 ? readme.slice(0, index).trimEnd() : readme.trimEnd()) + '\n\n' + block;
+          fs.writeFileSync('README.md', readme);
+          NODE
+
+          find . -path './.git' -prune -o -path './.build' -prune -o -path './.github' -prune -o \( -name '*.js' -o -name '*.mjs' \) -type f -print0 | while IFS= read -r -d '' f; do
+            node --check "$f"
+          done
+          find . -path './.git' -prune -o -path './.build' -prune -o -path './.github' -prune -o -name '*.json' -type f -print0 | while IFS= read -r -d '' f; do
+            node -e "JSON.parse(require('node:fs').readFileSync(process.argv[1],'utf8'))" "$f"
+          done
+          node --test tests/*.test.mjs
+
+      - name: Build Foundry package ZIP
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p .build/package .build/release
+          rsync -a --exclude='.git/' --exclude='.github/' --exclude='.build/' --exclude='tests/' --exclude='.gitignore' ./ .build/package/
+          (cd .build/package && zip -X -qr "$GITHUB_WORKSPACE/.build/release/module.zip" *)
+          unzip -tq .build/release/module.zip
+          cp module.json .build/release/module.json
+
+      - name: Commit prepared manifest and documentation
+        shell: bash
+        run: |
+          set -euo pipefail
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -A -- . ':!.build'
+          if ! git diff --cached --quiet; then
+            git commit -m "Prepare Foundry release v$(node -p "require('./module.json').version")"
+            git push origin HEAD:main
+          fi
+
+      - name: Publish GitHub Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          VERSION="$(node -p "require('./module.json').version")"
+          TAG="v${VERSION}"
+          git tag -f "$TAG" HEAD
+          git push --force origin "refs/tags/$TAG"
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" .build/release/module.zip .build/release/module.json --clobber
+            gh release edit "$TAG" --title "Warhammer Roll Statistics v${VERSION}" --notes-file README.md --latest
+          else
+            gh release create "$TAG" .build/release/module.zip .build/release/module.json \
+              --title "Warhammer Roll Statistics v${VERSION}" \
+              --notes-file README.md \
+              --latest
+          fi
