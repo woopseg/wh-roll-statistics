@@ -37,3 +37,9 @@ Copy `wh-roll-statistics` into `Data/modules/` and enable it in a WFRP 4e or Imp
 ### Opposed-test average
 
 Hover over a player's **Opposed won** result to see the average d100 roll from that player's opposed tests only. Ordinary tests are excluded. After upgrading to a version that records opposed d100 values, use **Rebuild from chat** once to populate the average for older opposed tests still present in chat.
+
+## Foundry installation
+
+Install through Foundry using this Manifest URL:
+
+https://github.com/woopseg/wh-roll-statistics/releases/download/v0.2.5/module.json
